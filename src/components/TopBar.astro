@@ -1,0 +1,110 @@
+---
+import type { Lang } from "../i18n/ui";
+import { otherLang, useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/site";
+import { altHref, href } from "../lib/url";
+
+interface Props {
+  lang: Lang;
+  /** Unlocalized path of the current page, used by the language switch. */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+
+const here = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const root = href(lang, "/").replace(/\/+$/, "") || "/";
+const isCurrent = (p: string): boolean => {
+  const target = href(lang, p).replace(/\/+$/, "") || "/";
+  if (target === root) return here === root;
+  return here === target || here.startsWith(`${target}/`);
+};
+
+const nav = [
+  { key: "nav.home", path: "/" },
+  { key: "nav.projects", path: "/projects/" },
+  { key: "nav.about", path: "/about/" },
+] as const;
+---
+
+<header class="topbar">
+  <div class="frame topbar__inner">
+    <a class="topbar__brand" href={href(lang, "/")}>
+      <span class="tilde" aria-hidden="true">~/</span>{SITE.handle}
+    </a>
+
+    <nav class="topbar__nav" aria-label={t("nav.label")}>
+      {
+        nav.map((item) => (
+          <a
+            class="topbar__link"
+            href={href(lang, item.path)}
+            aria-current={isCurrent(item.path) ? "page" : undefined}
+          >
+            {t(item.key)}
+          </a>
+        ))
+      }
+      <a class="topbar__link" href={`${href(lang, "/")}#contact`}>
+        {t("nav.contact")}
+      </a>
+    </nav>
+
+    <div class="topbar__tools">
+      <button
+        class="iconbtn"
+        type="button"
+        data-theme-toggle
+        aria-label={t("nav.theme")}
+        title={t("nav.theme")}
+      >
+        <svg
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+        </svg>
+        <svg
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+        </svg>
+      </button>
+
+      <a
+        class="langlink"
+        href={altHref(lang, path)}
+        hreflang={other}
+        lang={other}
+        aria-label={t("nav.lang")}
+        title={t("nav.lang")}
+      >
+        {other.toUpperCase()}
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .icon-sun {
+    display: none;
+  }
+  :global([data-theme="light"]) .icon-sun {
+    display: block;
+  }
+  :global([data-theme="light"]) .icon-moon {
+    display: none;
+  }
+</style>

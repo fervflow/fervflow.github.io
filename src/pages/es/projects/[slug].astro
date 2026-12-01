@@ -1,0 +1,26 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ProjectView from "../../../views/ProjectView.astro";
+import { getProjects } from "../../../lib/projects";
+import { SITE } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const projects = await getProjects("es");
+  return projects.map((project) => ({
+    params: { slug: project.data.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const path = `/projects/${project.data.slug}/`;
+---
+
+<Base
+  lang="es"
+  path={path}
+  title={`${project.data.title} — ${SITE.name}`}
+  description={project.data.summary}
+>
+  <ProjectView lang="es" project={project} />
+</Base>

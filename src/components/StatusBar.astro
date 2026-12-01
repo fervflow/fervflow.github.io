@@ -1,0 +1,40 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const locale = lang === "es" ? "es-BO" : "en-GB";
+---
+
+<div class="statusbar">
+  <div class="frame statusbar__inner">
+    <span class="statusbar__mode">{t("statusbar.mode")}</span>
+    <span class="statusbar__hide-sm">{SITE.handle}@home</span>
+    <span class="statusbar__sep statusbar__hide-sm" aria-hidden="true">│</span>
+    <button
+      type="button"
+      data-palette-open
+      aria-label={t("palette.open")}
+      title={t("palette.open")}
+    >
+      {t("statusbar.hint")}
+    </button>
+
+    <span class="statusbar__spacer"></span>
+
+    <span class="statusbar__hide-sm">~/portfolio</span>
+    <span class="statusbar__sep statusbar__hide-sm" aria-hidden="true">│</span>
+    <time
+      class="statusbar__clock"
+      data-clock
+      data-locale={locale}
+      aria-label={t("statusbar.clock")}
+    >--:--</time>
+  </div>
+</div>

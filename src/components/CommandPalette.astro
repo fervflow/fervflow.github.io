@@ -1,0 +1,128 @@
+---
+import { getProjects, projectHref } from "../lib/projects";
+import { SITE } from "../lib/site";
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { altHref, href } from "../lib/url";
+
+interface Props {
+  lang: Lang;
+  /** Unlocalized path, so the language action can mirror the current page. */
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+
+const sections = [
+  { label: t("nav.home"), target: href(lang, "/"), kbd: "g h" },
+  { label: t("nav.projects"), target: href(lang, "/projects/"), kbd: "g p" },
+  { label: t("nav.about"), target: href(lang, "/about/"), kbd: "g a" },
+  { label: t("nav.contact"), target: `${href(lang, "/")}#contact`, kbd: "g c" },
+];
+
+const actions = [
+  { label: t("palette.action.copy"), action: "copy", email: SITE.email },
+  { label: t("palette.action.theme"), action: "theme" },
+  { label: t("palette.action.lang"), target: altHref(lang, path) },
+  { label: t("palette.action.top"), action: "top" },
+];
+---
+
+<dialog
+  class="palette"
+  id="palette"
+  aria-label={t("palette.title")}
+  data-copied={t("common.copied")}
+>
+  <div class="palette__head">
+    <span class="prompt" aria-hidden="true">:</span>
+    <input
+      class="palette__input"
+      id="palette-input"
+      type="text"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="palette-list"
+      aria-autocomplete="list"
+      aria-label={t("palette.placeholder")}
+      placeholder={t("palette.placeholder")}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </div>
+
+  <ul
+    class="palette__list"
+    id="palette-list"
+    role="listbox"
+    aria-label={t("palette.title")}
+  >
+    <li class="palette__group" role="presentation">
+      {t("palette.group.sections")}
+    </li>
+    {
+      sections.map((item, i) => (
+        <li
+          class="palette__item"
+          role="option"
+          id={`pal-sec-${i}`}
+          aria-selected="false"
+          data-href={item.target}
+          data-keywords={item.label}
+        >
+          <span>{item.label}</span>
+          <span class="kbd">{item.kbd}</span>
+        </li>
+      ))
+    }
+
+    <li class="palette__group" role="presentation">
+      {t("palette.group.projects")}
+    </li>
+    {
+      projects.map((project, i) => (
+        <li
+          class="palette__item"
+          role="option"
+          id={`pal-proj-${i}`}
+          aria-selected="false"
+          data-href={projectHref(lang, project.data.slug)}
+          data-keywords={`${project.data.slug} ${project.data.stack.join(" ")} ${project.data.summary}`}
+        >
+          <span>{project.data.title}</span>
+          <span class="kbd">{project.data.year}</span>
+        </li>
+      ))
+    }
+
+    <li class="palette__group" role="presentation">
+      {t("palette.group.actions")}
+    </li>
+    {
+      actions.map((item, i) => (
+        <li
+          class="palette__item"
+          role="option"
+          id={`pal-act-${i}`}
+          aria-selected="false"
+          data-action={item.action}
+          data-href={item.target}
+          data-email={item.email}
+          data-keywords={item.label}
+        >
+          <span>{item.label}</span>
+          <span class="kbd" aria-hidden="true">↵</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="palette__empty" hidden>{t("palette.empty")}</div>
+
+  <div class="palette__foot">
+    <span>{t("palette.hint")}</span>
+    <span class="hide-sm">{SITE.email}</span>
+  </div>
+</dialog>

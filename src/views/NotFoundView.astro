@@ -1,0 +1,30 @@
+---
+import type { Lang } from "../i18n/ui";
+import { languages, type Lang as Locale } from "../i18n/ui";
+import { otherLang, useTranslations } from "../i18n/utils";
+import { href } from "../lib/url";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const otherName = languages[other as Locale];
+---
+
+<div class="notfound">
+  <p class="label">{t("notfound.cmd")}</p>
+  <h1 class="notfound__code">4<span class="x">0</span>4</h1>
+  <p class="measure muted">{t("notfound.body")}</p>
+
+  <div class="actions" style="margin-top: var(--space-5)">
+    <a class="btn btn--primary" href={href(lang, "/")}>
+      {t("notfound.cta")} <span class="arrow" aria-hidden="true">-&gt;</span>
+    </a>
+    <a class="btn" href={href(other, "/")} hreflang={other} lang={other}>
+      {otherName}
+    </a>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+---
+import { render } from "astro:content";
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { href } from "../lib/url";
+import { statusKey, type Project } from "../lib/projects";
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const { Content } = await render(project);
+
+const { slug, title, summary, year, status, stack, links } = project.data;
+const hasLinks = Boolean(links.live || links.repo);
+---
+
+<article>
+  <p class="label" style="padding-top: var(--space-5)">
+    <a href={href(lang, "/projects/")}>
+      <span aria-hidden="true">←</span> {t("project.back")}
+    </a>
+  </p>
+
+  <header class="pagehead">
+    <p class="label">~/projects/{slug}</p>
+    <h1>{title}</h1>
+    <p class="measure muted">{summary}</p>
+  </header>
+
+  <div class="grid-2">
+    <div class="prose">
+      <Content />
+    </div>
+
+    <aside class="stack">
+      <dl class="metagrid">
+        <dt>{t("project.year")}</dt>
+        <dd class="mono-num">{year}</dd>
+        <dt>{t("project.status")}</dt>
+        <dd>{t(statusKey(status))}</dd>
+        {
+          stack.length > 0 && (
+            <>
+              <dt>{t("project.stack")}</dt>
+              <dd>{stack.join(", ")}</dd>
+            </>
+          )
+        }
+      </dl>
+
+      {
+        hasLinks && (
+          <div>
+            <p class="label">{t("project.links")}</p>
+            <ul class="linklist" style="margin-top: var(--space-2)">
+              {links.live && (
+                <li>
+                  <a href={links.live} target="_blank" rel="noreferrer">
+                    {t("project.live")}
+                    <span class="sr-only">({t("common.newTab")})</span>
+                  </a>
+                </li>
+              )}
+              {links.repo && (
+                <li>
+                  <a href={links.repo} target="_blank" rel="noreferrer">
+                    {t("project.repo")}
+                    <span class="sr-only">({t("common.newTab")})</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </div>
+</article>

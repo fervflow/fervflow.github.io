@@ -1,0 +1,43 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { getProjects } from "../lib/projects";
+import Pane from "../components/Pane.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+---
+
+<div class="pagehead">
+  <p class="label">
+    <span class="accent" aria-hidden="true">$</span> {t("projects.cmd")}
+  </p>
+  <h1>{t("projects.title")}</h1>
+  <p class="measure muted">{t("projects.intro")}</p>
+</div>
+
+<Pane
+  flush
+  label={t("projects.title")}
+  meta={t("projects.count", { count: projects.length })}
+>
+  {
+    projects.length ? (
+      <div class="rows">
+        {projects.map((project) => (
+          <ProjectRow lang={lang} project={project} />
+        ))}
+      </div>
+    ) : (
+      <p class="muted" style="padding: 1rem">
+        {t("projects.empty")}
+      </p>
+    )
+  }
+</Pane>

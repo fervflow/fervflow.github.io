@@ -1,0 +1,97 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/site";
+import { href } from "../lib/url";
+import { getProjects } from "../lib/projects";
+import Shell from "../components/Shell.astro";
+import Pane from "../components/Pane.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const featured = projects.slice(0, 3);
+
+const statusText = t(
+  SITE.availability === "open" ? "status.open" : "status.closed",
+);
+---
+
+<div class="hero">
+  <p class="hero__eyebrow">
+    <span class="dot" aria-hidden="true"></span>
+    <span>
+      {statusText}{" "}
+      <span class="dim" aria-hidden="true">·</span>{" "}
+      {SITE.location}
+    </span>
+  </p>
+  <h1 class="sr-only">{SITE.name} — {t("meta.role")}</h1>
+  <Shell lang={lang} projects={projects} />
+</div>
+
+<div class="section">
+  <Pane label={t("home.about.title")} meta={t("home.about.cmd")}>
+    <p class="measure">
+      {t("about.short", { name: SITE.name, location: SITE.location })}
+    </p>
+    <p>
+      <a href={href(lang, "/about/")}>
+        {t("home.about.more")} <span class="dim" aria-hidden="true">-&gt;</span>
+      </a>
+    </p>
+  </Pane>
+</div>
+
+<div class="section">
+  <Pane
+    flush
+    label={t("home.projects.title")}
+    meta={t("home.projects.cmd")}
+  >
+    <div class="rows">
+      {featured.map((project) => <ProjectRow lang={lang} project={project} />)}
+    </div>
+    <div class="pane__foot">
+      <a href={href(lang, "/projects/")}>
+        {t("home.projects.all", { count: projects.length })}
+        <span class="dim" aria-hidden="true">-&gt;</span>
+      </a>
+    </div>
+  </Pane>
+</div>
+
+<div class="section">
+  <Pane label={t("home.now.title")} meta={t("home.now.cmd")}>
+    <p class="measure">
+      {t("home.now.text", { status: statusText, location: SITE.location })}
+    </p>
+  </Pane>
+</div>
+
+<div class="section" id="contact">
+  <Pane label={t("home.contact.title")} meta={t("home.contact.cmd")}>
+    <p class="measure">{t("home.contact.text")}</p>
+    <p>
+      <a class="dim" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </p>
+    <div class="actions">
+      <a class="btn btn--primary" href={`mailto:${SITE.email}`}>
+        {t("home.contact.cta")} <span class="arrow" aria-hidden="true">-&gt;</span>
+      </a>
+      <a class="btn" href={SITE.github} target="_blank" rel="noreferrer">
+        github <span class="arrow" aria-hidden="true">↗</span>
+        <span class="sr-only">({t("common.newTab")})</span>
+      </a>
+      <a class="btn" href={SITE.linkedin} target="_blank" rel="noreferrer">
+        linkedin <span class="arrow" aria-hidden="true">↗</span>
+        <span class="sr-only">({t("common.newTab")})</span>
+      </a>
+    </div>
+  </Pane>
+</div>

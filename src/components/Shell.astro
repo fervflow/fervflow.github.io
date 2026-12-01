@@ -1,0 +1,134 @@
+---
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/site";
+import { statusKey, type Project } from "../lib/projects";
+import { href, withBase } from "../lib/url";
+
+interface Props {
+  lang: Lang;
+  projects: Project[];
+}
+
+const { lang, projects } = Astro.props;
+const t = useTranslations(lang);
+
+const statusText = t(
+  SITE.availability === "open" ? "status.open" : "status.closed",
+);
+const prompt = t("hero.prompt", { handle: SITE.handle });
+
+const whoami = [
+  t("hero.role"),
+  t("hero.bio"),
+  "",
+  `${t("hero.meta.location")} ${SITE.location}`,
+  `${t("hero.meta.status")} ${statusText}`,
+].join("\n");
+
+const about = [
+  t("about.short", { name: SITE.name, location: SITE.location }),
+  "",
+  t("about.intro1"),
+].join("\n");
+
+const shellData = {
+  prompt,
+  strings: {
+    help: t("shell.help"),
+    whoami,
+    about,
+    unknown: t("shell.unknown"),
+    openUsage: t("shell.openUsage"),
+    openMissing: t("shell.openMissing"),
+    noProjects: t("shell.noProjects"),
+    theme: t("shell.theme"),
+    cv: t("shell.cv", { email: SITE.email }),
+    contact: t("shell.contact", {
+      email: SITE.email,
+      github: SITE.github,
+      linkedin: SITE.linkedin,
+    }),
+  },
+  projects: projects.map((project) => ({
+    slug: project.data.slug,
+    title: project.data.title,
+    year: project.data.year,
+    status: t(statusKey(project.data.status)),
+  })),
+  links: {
+    projects: href(lang, "/projects/"),
+    home: href(lang, "/"),
+    cv: SITE.cvUrl ? withBase(SITE.cvUrl) : "",
+  },
+};
+
+const json = JSON.stringify(shellData).replace(/</g, "\\u003c");
+---
+
+<section class="shell" aria-label={t("shell.label")}>
+  <div class="shell__bar">
+    <span class="shell__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="shell__title">{prompt}: ~</span>
+    <span class="shell__badge">tty1</span>
+  </div>
+
+  <div class="shell__body">
+    <div
+      class="shell__log"
+      data-shell-log
+      role="log"
+      aria-live="polite"
+      aria-label={t("shell.log")}
+    >
+      <p class="shell__cmd">
+        <span class="shell__prompt">{prompt}</span>
+        <span class="shell__path" aria-hidden="true">~</span>
+        <span class="shell__sigil" aria-hidden="true">$</span>
+        <span>{t("hero.cmd")}</span>
+      </p>
+      <pre><strong class="lead">{t("hero.role")}</strong>
+<strong>{t("hero.bio")}</strong>
+
+<span class="dim">{t("hero.meta.location")}</span> {SITE.location}
+<span class="dim">{t("hero.meta.status")}</span> <span class="ok">{statusText}</span></pre>
+    </div>
+
+    <p class="shell__hint">{t("hero.hint")}</p>
+
+    <form class="shell__form" data-shell-form novalidate>
+      <label class="sr-only" for="shell-input">{t("shell.input")}</label>
+      <span class="shell__prompt">{prompt}</span>
+      <span class="shell__path" aria-hidden="true">~</span>
+      <span class="shell__sigil" aria-hidden="true">$</span>
+      <input
+        class="shell__input"
+        id="shell-input"
+        data-shell-input
+        type="text"
+        placeholder={t("shell.placeholder")}
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+      />
+    </form>
+
+    <div class="shell__shortcuts">
+      {
+        ["help", "ls projects", "cat about", "contact"].map((cmd) => (
+          <button type="button" class="chip" data-shell-cmd={cmd}>
+            {cmd}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="shell-data" set:html={json} />
+
+<script>
+  import { initShell } from "../scripts/shell";
+  initShell();
+</script>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  label?: string;
+  meta?: string;
+  flush?: boolean;
+  class?: string;
+  id?: string;
+}
+
+const { label, meta, flush = false, class: className, id } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={["pane", { "pane--flush": flush }, className]}
+>
+  {label && <span class="pane__label">{label}</span>}
+  {meta && <span class="pane__meta">{meta}</span>}
+  <div class="pane__body">
+    <slot />
+  </div>
+</section>

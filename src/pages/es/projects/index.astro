@@ -1,0 +1,17 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ProjectsView from "../../../views/ProjectsView.astro";
+import { SITE } from "../../../lib/site";
+import { useTranslations } from "../../../i18n/utils";
+
+const t = useTranslations("es");
+---
+
+<Base
+  lang="es"
+  path="/projects/"
+  title={`${t("nav.projects")} — ${SITE.name}`}
+  description={t("projects.intro")}
+>
+  <ProjectsView lang="es" />
+</Base>

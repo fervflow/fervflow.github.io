@@ -1,0 +1,133 @@
+---
+import "@fontsource-variable/jetbrains-mono/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght-italic.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/components.css";
+
+import TopBar from "../components/TopBar.astro";
+import StatusBar from "../components/StatusBar.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+import { SITE } from "../lib/site";
+import { href, withBase } from "../lib/url";
+
+interface Props {
+  lang: Lang;
+  /** Unlocalized path of the current page, e.g. "/projects/". */
+  path: string;
+  title?: string;
+  description?: string;
+}
+
+const { lang, path, title, description } = Astro.props;
+const t = useTranslations(lang);
+
+const pageTitle = title ?? t("meta.title", { name: SITE.name });
+const pageDescription =
+  description ??
+  t("meta.description", { name: SITE.name, location: SITE.location });
+
+const site = Astro.site ?? new URL("https://example.com");
+const canonical = new URL(href(lang, path), site).href;
+const defaultUrl = new URL(href("en", path), site).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.name,
+  url: new URL(href(lang, "/"), site).href,
+  jobTitle: t("meta.role"),
+  email: `mailto:${SITE.email}`,
+  sameAs: [SITE.github, SITE.linkedin].filter(Boolean),
+};
+const jsonLdScript = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+
+const contactHref = `${href(lang, "/")}#contact`;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem("theme");
+          const light = window.matchMedia("(prefers-color-scheme: light)").matches;
+          document.documentElement.dataset.theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : light
+                ? "light"
+                : "dark";
+        } catch (_) {
+          /* keep the dark default */
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="alternate" hreflang="en" href={defaultUrl} />
+    <link rel="alternate" hreflang="es" href={new URL(href("es", path), site).href} />
+    <link rel="alternate" hreflang="x-default" href={defaultUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === "es" ? "es_BO" : "en_US"} />
+    <meta name="twitter:card" content="summary" />
+
+    <meta
+      name="theme-color"
+      content="#0b0c0b"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#f4f2ea"
+      media="(prefers-color-scheme: light)"
+    />
+
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase("/sitemap.xml")} />
+
+    <script type="application/ld+json" set:html={jsonLdScript} />
+  </head>
+
+  <body
+    data-home={href(lang, "/")}
+    data-projects={href(lang, "/projects/")}
+    data-about={href(lang, "/about/")}
+    data-contact={contactHref}
+  >
+    <a class="skip-link" href="#main">{t("nav.skip")}</a>
+
+    <TopBar lang={lang} path={path} />
+
+    <main id="main" class="frame">
+      <slot />
+    </main>
+
+    <footer class="frame sitefoot">
+      <p>
+        {t("footer.built")}{" "}
+        <span class="statusbar__sep" aria-hidden="true">│</span>{" "}
+        © {new Date().getFullYear()} {SITE.name}
+      </p>
+    </footer>
+
+    <StatusBar lang={lang} />
+    <CommandPalette lang={lang} path={path} />
+
+    <script>
+      import "../scripts/ui";
+    </script>
+  </body>
+</html>

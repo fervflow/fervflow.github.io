@@ -1,0 +1,27 @@
+---
+import { statusKey, projectHref, type Project } from "../lib/projects";
+import type { Lang } from "../i18n/ui";
+import { useTranslations } from "../i18n/utils";
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const { slug, title, year, status } = project.data;
+const glyphs = { shipped: "●", wip: "◐", archived: "○" } as const;
+---
+
+<a class="row" href={projectHref(lang, slug)}>
+  <span
+    class:list={["row__mode", `row__mode--${status}`]}
+    aria-hidden="true">{glyphs[status]}</span
+  >
+  <span class="row__date mono-num">{year}</span>
+  <span class="row__name">{slug}</span>
+  <span class="row__title">{title}</span>
+  <span class="row__status">{t(statusKey(status))}</span>
+  <span class="row__arrow" aria-hidden="true">↗</span>
+</a>

@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Design tokens — "modern terminal"
+   Two themes: dark phosphor (default) and greenbar printer paper (light).
+   Everything else in the site reads from these variables.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0b0c0b;
+  --bg-raise: #111310;
+  --bg-inset: #070806;
+  --line: #232821;
+  --line-strong: #343b31;
+
+  /* text */
+  --text: #e9eae4;
+  --text-muted: #8d938c;
+  --text-dim: #5d635b;
+
+  /* accents */
+  --accent: #5eea8d;
+  --accent-ink: #06130a;
+  --accent-soft: rgba(94, 234, 141, 0.1);
+  --warn: #f0b429;
+  --danger: #ff7a7a;
+  --selection: #1c3b2a;
+
+  /* type */
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
+    SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --step--2: 0.6875rem; /* 11px — labels, status bar */
+  --step--1: 0.8125rem; /* 13px — meta, small */
+  --step-0: 1rem; /* 16px */
+  --step-1: 1.0625rem; /* 17px — body */
+  --step-2: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+  --step-3: clamp(1.5rem, 1.2rem + 1.6vw, 2.125rem);
+  --step-4: clamp(2rem, 1.2rem + 4vw, 3.75rem);
+
+  --leading: 1.75;
+  --leading-tight: 1.28;
+  --tracking-wide: 0.06em;
+  --measure: 68ch;
+
+  /* rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --frame: min(100% - 2.5rem, 74rem);
+  --statusbar-h: 2.125rem;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f2ea;
+  --bg-raise: #eeebe0;
+  --bg-inset: #e6e3d6;
+  --line: #cfcbbd;
+  --line-strong: #a8a496;
+
+  --text: #171915;
+  --text-muted: #5a5e56;
+  --text-dim: #787c72;
+
+  --accent: #0a6b36;
+  --accent-ink: #f4f2ea;
+  --accent-soft: rgba(10, 107, 54, 0.09);
+  --warn: #815300;
+  --danger: #9d2020;
+  --selection: #cfe8d5;
+}
+
+/* Mono at 17px leaves too few characters per line on a phone. */
+@media (max-width: 560px) {
+  :root {
+    --step-1: 1rem;
+    --leading: 1.7;
+  }
+}

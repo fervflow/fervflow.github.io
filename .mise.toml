@@ -1,0 +1,5 @@
+# Toolchain for this project. mise reads this file automatically when you cd in.
+# `mise install` provisions both; `pnpm install` then installs dependencies.
+[tools]
+node = "26"
+pnpm = "12"
